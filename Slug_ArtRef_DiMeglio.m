@@ -18,6 +18,7 @@ OPT = struct('Ts',60, 'ustar',0.4, 'umin',0.3, 'umax',0.5, ...                % 
              'lam_g',1e2, 'lam_s',1e7, 'svtol',1e-9, 'affine',affine);       % regularization, slack, SVD tol.
 if affine, OPT.Rart = 1e2; end                               % re-tuned for the affine constraint
 recSeed = 1;  clSeed = 4643;  nsim = 200;                    % data record, switch-on point, steps
+noise = 0;                                                   % measurement noise std [bar] (paper: 0, 0.05, 0.2)
 
 %% equilibrium of u_ref (only for comparison, never given to the controller) and limit cycle
 xeq = equilibrium(OPT.ustar,P);  yeq = meas(xeq,P);
@@ -36,10 +37,10 @@ Ub  = min(max(blocks(800, OPT.ustar, 0.1, 4, 20, rsD), OPT.umin), OPT.umax);
 x   = lc(randi(rsD,size(lc,1)),:).';
 Yb  = zeros(801,1);
 for k = 1:800
-    Yb(k) = meas(x,P);
+    Yb(k) = meas(x,P) + noise*randn(rsD,1,1);
     x = rk4(x, Ub(k), OPT.Ts, P);
 end
-Yb(801) = meas(x,P);
+Yb(801) = meas(x,P) + noise*randn(rsD,1,1);
 [D, Pi_perp] = build_hankel(Ub, Yb, OPT);
 
 %% closed loop: start on the limit cycle, Tini+1 steps at u_ref, then the controller
@@ -47,7 +48,7 @@ rs = RandStream('mt19937ar','Seed',clSeed);
 x  = lc(randi(rs,size(lc,1)),:).';
 upast = repmat(OPT.ustar, OPT.Tini+1, 1);  ypast = zeros(OPT.Tini+1, 1);
 for k = 1:OPT.Tini+1
-    x = rk4(x, OPT.ustar, OPT.Ts, P);  ypast(k) = meas(x,P);
+    x = rk4(x, OPT.ustar, OPT.Ts, P);  ypast(k) = meas(x,P) + noise*randn(rs,1,1);
 end
 uprev = OPT.ustar;  X = zeros(nsim,3);  U = zeros(nsim,1);  fails = 0;
 for k = 1:nsim
@@ -55,7 +56,7 @@ for k = 1:nsim
     if ~ok, u = uprev; fails = fails + 1; end
     u = min(max(u,OPT.umin),OPT.umax);
     x = rk4(x, u, OPT.Ts, P);
-    upast = [upast(2:end); u];  ypast = [ypast(2:end); meas(x,P)];
+    upast = [upast(2:end); u];  ypast = [ypast(2:end); meas(x,P) + noise*randn(rs,1,1)];
     uprev = u;  X(k,:) = x.';  U(k) = u;
 end
 
