@@ -6,22 +6,20 @@ Code to reproduce the results in the paper "Velocity-Form Data-Enabled Predictiv
 - Optimization Toolbox (`quadprog`)
 - Parallel Computing Toolbox (optional): the Monte Carlo scripts use `parfor` and run serially without it
 
-## Included files:
-`diMeglio_base.m` | Proposed controller, one closed-loop simulation from the limit cycle. Readable, self-contained version.
+## Included files
 
-`Slug_ArtRef_DiMeglio.m` | Artificial reference controller (15), same simulation. Self-contained. Choose the variant with `yref` (`'lcmean'`, `'true'`, `'none'`) and `affine'`. 
+| File | Content |
+|---|---|
+| `diMeglio_base.m` | Proposed controller, one closed-loop simulation from the limit cycle. Readable, self-contained version. |
+| `Slug_ArtRef_DiMeglio.m` | Artificial reference controller (15), same simulation. Self-contained |
+| `plot_fig2_timeseries.m` | Fig. 2: closed loop of all controllers from the same point on the limit cycle. |
+| `plot_fig3_montecarlo.m` | Fig. 3: Monte Carlo study, 120 runs per controller and noise level. Uses the included results `mc_proposed_out.mat` and `mc_artref_out.mat`; run `mc_proposed` and `mc_artref` to regenerate them|
+| `compute_K_slug.m` | Values of K for the 30 data records (Sec. 5.2, Proposition 1). |
+| `mc_affine.m` | Artificial reference controller with the affine constraint 1'g = 1 (end of Sec. 5.2). |
+| `slug_fn.m` | Proposed controller (6) on the slug model (16), used for all figures. Same results as `diMeglio_base.m`. |
+| `slug_artref_fn.m` | Artificial reference controller (15), used for all figures. Same results as `Slug_ArtRef_DiMeglio.m`. |
 
-`plot_fig2_timeseries` | Fig. 2 (closed loop of all controllers from the same point on the limit cycle).
-
-`plot_fig3_montecarlo` (uses the included results); to regenerate them, run `mc_proposed` and `mc_artref` first | Fig. 3 (Monte Carlo, 120 runs per controller and noise level).
-
-`compute_K_slug` | Values of `K` for the 30 data records (Sec. 5.2, Proposition 1).
-
-`mc_affine` | Artificial reference with the affine constraint `1'g = 1` (end of Sec. 5.2).
-
- `slug_fn.m` | Proposed controller (6) on the slug model (16). Used for all figures; same results as `diMeglio_base.m`. 
- 
-`slug_artref_fn.m` | Artificial reference controller (15). Used for all figures; same results as `Slug_ArtRef_DiMeglio.m`.
+Run all scripts with this folder as the current folder.
 
 ## References
 - F. Di Meglio, G.-O. Kaasa, N. Petit, V. Alstad, Reproducing slugging oscillations of a real oil
